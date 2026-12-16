@@ -32,7 +32,7 @@ jobs:
           git config user.email "bot@example.com"
           
           # 动态拼接带 Token 的 B 仓库地址
-          REMOTE_REPO="https://x-access-token:${{ secrets.B_TOKEN }}@github.com/setutime/setutime.github.io.git"
+          REMOTE_REPO="https://x-access-token:${{ secrets.C_TOKEN }}@github.com/setutime/setutime.github.io.git"
           
           # 添加 B 仓库作为远程源，命名为 target
           git remote add target "$REMOTE_REPO"
