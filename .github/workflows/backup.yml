@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - "main"   # 🌟 建议改为只在 main 分支提交时才备份，防止测试分支污染 B 仓库
+  workflow_run:
+    # 数据工作流用 GITHUB_TOKEN 提交 JSON 时不会触发 push 事件，这里显式跟进
+    workflows: ["Auto Update data.json"]
+    types:
+      - completed
   workflow_dispatch:
 
 # 同一时间只保留最新一次备份，避免旧提交把新提交覆盖掉
@@ -14,7 +19,7 @@ concurrency:
 jobs:
   backup-content:
     # 只允许在源仓库运行；被同步到目标仓库的这份工作流不会重复执行
-    if: github.repository == 'nnksetu/nnksetu.github.io'
+    if: github.repository == 'nnksetu/nnksetu.github.io' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       # 1. 升级插件版本，同时 fetch-depth: 0 保留历史记录以便做增量同步
@@ -27,6 +32,10 @@ jobs:
       # 2. 优雅的增量推送，不再炸毁 .git 目录
       - name: Incremental Push to B Repo
         run: |
+          # 对齐到远端最新 main（含自动更新工作流刚提交的 JSON）
+          git fetch origin main
+          git reset --hard origin/main
+
           # 配置 Bot 信息
           git config user.name "Backup Bot"
           git config user.email "bot@example.com"
