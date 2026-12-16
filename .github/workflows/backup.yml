@@ -6,8 +6,15 @@ on:
       - "main"   # 🌟 建议改为只在 main 分支提交时才备份，防止测试分支污染 B 仓库
   workflow_dispatch:
 
+# 同一时间只保留最新一次备份，避免旧提交把新提交覆盖掉
+concurrency:
+  group: pure-content-backup
+  cancel-in-progress: true
+
 jobs:
   backup-content:
+    # 只允许在源仓库运行；被同步到目标仓库的这份工作流不会重复执行
+    if: github.repository == 'nnksetu/nnksetu.github.io'
     runs-on: ubuntu-latest
     steps:
       # 1. 升级插件版本，同时 fetch-depth: 0 保留历史记录以便做增量同步
@@ -25,7 +32,7 @@ jobs:
           git config user.email "bot@example.com"
           
           # 动态拼接带 Token 的 B 仓库地址
-          REMOTE_REPO="https://x-access-token:${{ secrets.B_TOKEN }}@github.com/setunnk/setunnk.github.io.git"
+          REMOTE_REPO="https://x-access-token:${{ secrets.B_TOKEN }}@github.com/setutime/setutime.github.io.git"
           
           # 添加 B 仓库作为远程源，命名为 target
           git remote add target "$REMOTE_REPO"

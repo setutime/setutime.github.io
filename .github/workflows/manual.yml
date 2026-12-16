@@ -10,6 +10,7 @@ permissions:
   contents: write
 jobs:
   update:
+    if: github.repository == 'nnksetu/nnksetu.github.io'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -27,5 +28,5 @@ jobs:
           git config user.email "bot@github.com"
           git add data/
           git diff --quiet && git diff --staged --quiet ||
-          git commit -m "按分类分页生成 JSON（每页50条） [skip ci]"
+          git commit -m "按分类分页生成 JSON（每页50条）"
           git push origin main

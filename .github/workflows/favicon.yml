@@ -5,6 +5,7 @@ on:
 
 jobs:
   update-favicon:
+    if: github.repository == 'nnksetu/nnksetu.github.io'
     runs-on: ubuntu-latest
 
     steps:
