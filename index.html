@@ -30,9 +30,12 @@
 <link rel="preload" href="fonts/mochiy-pop-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/xiaolai-subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/polish.css">
+<link rel="stylesheet" href="css/christmas.css">
 <title>SetuTime!</title>
 <script src="js/theme-init.js"></script>
 <script src="js/index.js" defer></script>
+<script src="js/christmas.js" defer></script>
 </head>
 <body>
 
@@ -45,6 +48,64 @@
   </button>
   <h1 id="main-title">SetuTime!</h1>
   <p id="sub-title">全年龄向ACGイラストまとめ</p>
+  <div class="christmas-scene" aria-hidden="true">
+    <div class="christmas-snow" id="christmasSnow"></div>
+    <i class="xmas-sparkle xmas-sparkle-1" style="--s:10px;--d:-0.6s"></i>
+    <i class="xmas-sparkle xmas-sparkle-2" style="--s:7px;--d:-2.4s"></i>
+    <i class="xmas-sparkle xmas-sparkle-3" style="--s:9px;--d:-3.6s"></i>
+    <svg class="xmas-tree" viewBox="0 0 64 96" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <radialGradient id="xmasStarGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffe6b0" stop-opacity=".6"/>
+          <stop offset="55%" stop-color="#ffe0a3" stop-opacity=".26"/>
+          <stop offset="100%" stop-color="#ffe0a3" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle class="xmas-star-halo" cx="32" cy="7.8" r="10" fill="url(#xmasStarGlow)"/>
+      <path class="xmas-gold xmas-tree-star" d="M32 0L34.4 5.2L40 5.9L35.8 9.9L36.9 15.5L32 12.8L27.1 15.5L28.2 9.9L24 5.9L29.6 5.2Z"/>
+      <ellipse class="xmas-snow-mound" cx="32" cy="91.2" rx="20" ry="3.4"/>
+      <path d="M32 13L46.5 33.5H38.5L51 55H42L55 76.5H37V90H27V76.5H9L22 55H13L25.5 33.5H17.5Z" fill="currentColor"/>
+      <g class="xmas-frost" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+        <path d="M14.1 53.4L17.1 48.4M49.9 53.4L46.9 48.4"/>
+        <path d="M10.2 74.7L13.4 69.3M53.8 74.7L50.6 69.3"/>
+      </g>
+      <circle class="xmas-gold xmas-bulb" cx="26" cy="41" r="1.9"/>
+      <circle class="xmas-red xmas-bulb" cx="39" cy="51.5" r="1.8"/>
+      <circle class="xmas-red xmas-bulb" cx="23" cy="62.5" r="2"/>
+      <circle class="xmas-gold xmas-bulb" cx="41.5" cy="67.5" r="1.9"/>
+      <circle cx="32.5" cy="58.5" r="1.5" fill="#fff" opacity=".8"/>
+    </svg>
+    <svg class="xmas-sleigh" viewBox="0 0 220 80" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <ellipse class="xmas-snow-mound" cx="108" cy="68.8" rx="98" ry="5.2"/>
+      <path class="xmas-trail xmas-trail-1" d="M9 43.2l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9Z" fill="#fff"/>
+      <path class="xmas-trail xmas-trail-2" d="M17.5 33l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill="#fff"/>
+      <path d="M76 35.5C104 29.5 146 29 181 31.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+      <path d="M22 62.5C35 68 63 68.5 84 64.2C94 62.2 98.5 56.2 92.5 51.5C89.5 49.2 85 49.6 83 52" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M22 62.5C16 60 14 55 16 51" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M38 53.5V63M72 53.5V63.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M34 37C31.5 43 31.5 49.5 34.5 54H80.5C84.5 49 85 43.5 83.5 39.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="xmas-red" d="M46.5 53.5C44 45 46 37 54 35.5H62C69 37 71 45 68.5 53.5Z"/>
+      <rect x="45.5" y="49.5" width="24" height="4.4" rx="2.2" fill="#fff" opacity=".92"/>
+      <path class="xmas-stroke-red" d="M64 40.5C69 40 74 39 77.5 36.5" stroke-width="4.6" stroke-linecap="round"/>
+      <circle cx="78.5" cy="36" r="2.6" fill="#fff"/>
+      <circle class="xmas-skin" cx="58.5" cy="27" r="6.6"/>
+      <path d="M52.5 27.5C52 33 54.5 38.5 59 38.5C63.5 38.5 66 33 65.5 27.5C62.5 29.5 55.5 29.5 52.5 27.5Z" fill="#fff"/>
+      <circle cx="62" cy="26" r="0.9" fill="#5b3a36" opacity=".75"/>
+      <path class="xmas-red" d="M51.5 22.5C53 14.5 59 10.5 64.5 12C67 12.7 68.5 15.5 68 19.5L73 16.5C72 22.5 64.5 25 51.5 22.5Z"/>
+      <rect x="50.5" y="20.2" width="19" height="4.6" rx="2.3" fill="#fff" opacity=".95"/>
+      <circle cx="73.2" cy="16.4" r="2.7" fill="#fff"/>
+      <ellipse cx="153" cy="50" rx="22" ry="9.2" fill="currentColor" transform="rotate(-5 153 50)"/>
+      <path d="M166 52C170 45 174 36 178 31.5C180.5 28.5 184 27 188 27.5L195.5 29C198.5 30 199.5 33 197.5 35.5L191 42C187.5 46 185.5 52 185 58.5L176 59.5C176 55 173 53 166 52Z" fill="currentColor"/>
+      <path d="M182 28.5C177 26.5 174 22.5 174.5 19C178 20.5 182 24 184.5 27Z" fill="currentColor" opacity=".9"/>
+      <path d="M186 25.5C183.5 20 180.5 15 177.5 11.5M184 20.5L178 19M180.5 15C179 10 179 6.5 180 3M180.5 15L174.5 13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M190 25.5C192.5 20.5 196 16.5 200 14M193 20.5L198.5 19.5M196.5 16.5C197.5 12 200 9 203 7M196.5 16.5L201.5 15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M171 57C173 62 177 66 181 69M166 58C164 62 160 65 156 67.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M146 58C144 62 139 65.5 134 67.5M151 58.5C153 62.5 152.5 66 150 69" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M132.5 46C128.5 44.5 126 41.5 126.5 38.5C130 39.5 133.5 42 135.5 45" fill="currentColor" opacity=".9"/>
+      <circle class="xmas-red" cx="198.2" cy="32.6" r="2.9"/>
+      <path class="xmas-stroke-red" d="M182.5 38.5C185.5 40 188.5 41 191.5 41" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+    </svg>
+  </div>
 </header>
 
 <div class="main-wrapper">

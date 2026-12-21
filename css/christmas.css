@@ -1,0 +1,284 @@
+/*
+ * 首页圣诞装饰：页眉雪花 + 简约小景（圣诞树、圣诞老人、雪橇、鹿）
+ * - 全部放在 header 的装饰层内，pointer-events: none，不参与布局，不遮挡主体卡片
+ * - 雪花用 JS 生成少量元素（见 js/christmas.js），只有 transform 动画，开销很低
+ * - 默认适配绿 / 蓝 / 粉三种主题和深浅色模式；支持 prefers-reduced-motion
+ */
+:root {
+  --xmas-ink: rgba(255, 255, 255, 0.92);
+  --xmas-red: #e8655c;
+  --xmas-gold: #ffe0a3;
+  --xmas-skin: #ffe9dc;
+}
+
+/* 层级：页眉（含小景与雪花）在主体卡片之上；主体卡片盖住滚动后的装饰 */
+header { z-index: 10; }
+.main-wrapper { z-index: 1; }
+
+/* ---------------------------------------------------------------- 页眉小景 */
+
+.christmas-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 标题后方的一团柔光：给纯色页眉增加一点纵深，渐变在页眉范围内自然衰减到 0，不产生接缝 */
+.christmas-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 46% 120% at 50% 8%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 72%);
+}
+
+html.dark-theme .christmas-scene::before {
+  background: radial-gradient(ellipse 46% 120% at 50% 8%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 72%);
+}
+
+.christmas-scene .xmas-red { fill: var(--xmas-red); }
+.christmas-scene .xmas-gold { fill: var(--xmas-gold); }
+.christmas-scene .xmas-skin { fill: var(--xmas-skin); }
+.christmas-scene .xmas-stroke-red { stroke: var(--xmas-red); }
+
+.christmas-scene svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  color: var(--xmas-ink);
+  filter: drop-shadow(0 2px 3px rgba(16, 46, 28, 0.12));
+}
+
+.xmas-tree {
+  left: max(20px, calc(50% - 280px));
+  bottom: 22px;
+  height: clamp(54px, 5.6vw, 82px);
+  width: auto;
+}
+
+.xmas-sleigh {
+  right: max(20px, calc(50% - 334px));
+  bottom: 22px;
+  height: clamp(40px, 3.8vw, 56px);
+  width: auto;
+  animation: xmas-sleigh-bob 6.4s ease-in-out infinite alternate;
+}
+
+/* 圣诞树：星星与光晕一起呼吸，彩灯错峰明灭，枝头薄雪与树底雪堆保持静止 */
+.xmas-tree-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-star-twinkle 4.6s ease-in-out infinite alternate;
+}
+
+.xmas-star-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.7;
+  animation: xmas-halo-pulse 4.6s ease-in-out infinite alternate;
+}
+
+.xmas-bulb {
+  animation: xmas-bulb-glow 3.8s ease-in-out infinite alternate;
+}
+
+.xmas-tree .xmas-bulb:nth-of-type(3) { animation-delay: -0.9s; }
+.xmas-tree .xmas-bulb:nth-of-type(4) { animation-delay: -1.8s; }
+.xmas-tree .xmas-bulb:nth-of-type(5) { animation-delay: -2.7s; }
+
+.christmas-scene .xmas-frost { opacity: 0.5; }
+.christmas-scene .xmas-snow-mound {
+  fill: #fff;
+  opacity: 0.18;
+}
+
+/* 雪橇后方的两点星屑，缓慢明灭 */
+.xmas-trail {
+  opacity: 0.2;
+  animation: xmas-trail-twinkle 3.4s ease-in-out infinite alternate;
+}
+
+.xmas-trail-2 { animation-delay: -1.7s; }
+
+@keyframes xmas-star-twinkle {
+  from { opacity: 0.55; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1.14); }
+}
+
+@keyframes xmas-halo-pulse {
+  from { opacity: 0.45; transform: scale(0.86); }
+  to { opacity: 0.92; transform: scale(1.1); }
+}
+
+@keyframes xmas-bulb-glow {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+@keyframes xmas-trail-twinkle {
+  from { opacity: 0.08; transform: translateY(0); }
+  to { opacity: 0.75; transform: translateY(-0.8px); }
+}
+
+@keyframes xmas-sleigh-bob {
+  from { transform: translate3d(0, 1.2px, 0); }
+  to { transform: translate3d(0, -1.6px, 0); }
+}
+
+/* 天空里三颗若隐若现的四角星，位置避开标题、副标题、小景与主题按钮 */
+.xmas-sparkle {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 20%);
+  width: var(--s, 8px);
+  height: var(--s, 8px);
+  background: #fff;
+  opacity: 0.5;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C12.8 7.5 16.5 11.2 22.5 12C16.5 12.8 12.8 16.5 12 22.5C11.2 16.5 7.5 12.8 1.5 12C7.5 11.2 11.2 7.5 12 1.5Z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C12.8 7.5 16.5 11.2 22.5 12C16.5 12.8 12.8 16.5 12 22.5C11.2 16.5 7.5 12.8 1.5 12C7.5 11.2 11.2 7.5 12 1.5Z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: xmas-sparkle 4.8s ease-in-out var(--d, 0s) infinite;
+}
+
+.xmas-sparkle-1 {
+  left: max(20px, calc(50% - 372px));
+  top: 20%;
+}
+
+.xmas-sparkle-2 {
+  left: 64%;
+  top: 13%;
+}
+
+.xmas-sparkle-3 {
+  left: 82%;
+  top: 28%;
+}
+
+@keyframes xmas-sparkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.72); }
+  50% { opacity: 0.8; transform: scale(1); }
+}
+
+html.pink-theme .christmas-scene svg {
+  filter: drop-shadow(0 2px 3px rgba(104, 36, 56, 0.2));
+}
+
+html.dark-theme .christmas-scene svg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+/* 小屏：雪橇在左上角，圣诞树在右下角，避开标题、副标题与主题切换按钮 */
+@media (max-width: 599px) {
+  .xmas-sleigh {
+    left: 13px;
+    right: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    bottom: auto;
+    height: 28px;
+  }
+
+  .xmas-tree {
+    left: auto;
+    right: 12px;
+    bottom: 12px;
+    height: 46px;
+  }
+
+  .xmas-sparkle-1 {
+    left: 5%;
+    top: 62%;
+  }
+
+  .xmas-sparkle-2 {
+    left: 36%;
+    top: 8%;
+  }
+
+  .xmas-sparkle-3 {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .xmas-sleigh {
+    left: 10px;
+    height: 24px;
+  }
+
+  .xmas-tree {
+    right: 10px;
+    bottom: 10px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 340px) {
+  .xmas-sleigh {
+    left: 8px;
+    height: 22px;
+  }
+
+  .xmas-tree {
+    right: 8px;
+    height: 32px;
+  }
+}
+
+/* ---------------------------------------------------------------- 页眉雪花 */
+
+.christmas-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --fall: calc(180px + env(safe-area-inset-top, 0px));
+}
+
+.xmas-snow-item {
+  position: absolute;
+  top: -16px;
+  left: var(--x, 50%);
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  opacity: var(--o, 0.55);
+  animation: xmas-snow-fall var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+
+.xmas-snow-item.is-flake {
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 1.8v20.4M3.3 6.9l17.4 10.2M20.7 6.9 3.3 17.1'/%3E%3Cpath d='M9.5 4.4 12 6.5l2.5-2.1M9.5 19.6 12 17.5l2.5 2.1'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 1.8v20.4M3.3 6.9l17.4 10.2M20.7 6.9 3.3 17.1'/%3E%3Cpath d='M9.5 4.4 12 6.5l2.5-2.1M9.5 19.6 12 17.5l2.5 2.1'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@keyframes xmas-snow-fall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--dx, 3vw), var(--fall), 0) rotate(var(--turn, 0deg)); }
+}
+
+/* 标签页不可见时暂停所有装饰动画，避免后台耗电 */
+.xmas-paused .christmas-scene *,
+.xmas-paused .xmas-snow-item {
+  animation-play-state: paused !important;
+}
+
+/* 减少动态效果：不显示雪花，小景、星屑与彩灯保持静止 */
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow { display: none; }
+
+  .christmas-scene svg,
+  .christmas-scene svg *,
+  .xmas-sparkle {
+    animation: none !important;
+  }
+
+  .xmas-sparkle { opacity: 0.35; }
+  .xmas-bulb { opacity: 0.9; }
+  .xmas-trail { opacity: 0.45; }
+}
