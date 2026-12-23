@@ -11,6 +11,7 @@
   var dialog = overlay.querySelector('.promo-dialog');
   var closeBtn = document.getElementById('promoClose');
   var imageBtn = document.getElementById('promoImageBtn');
+  var promoImage = imageBtn ? imageBtn.querySelector('img') : null;
   var toast = document.getElementById('promoToast');
 
   var ALIPAY_TEXT = 'I:/NShnY7A52Qp 或复值此消息打开zhi怤寳，尽享优惠，天天等你拿  i:/3 ZH6530 $150';
@@ -183,10 +184,21 @@
     }
   });
 
+  if (promoImage) {
+    promoImage.addEventListener('error', function onPromoImageError() {
+      promoImage.removeEventListener('error', onPromoImageError);
+      promoImage.src = 'img/alipay-redpacket.png';
+    });
+    if (promoImage.complete && promoImage.naturalWidth === 0) {
+      promoImage.src = 'img/alipay-redpacket.png';
+    }
+  }
+
   if (imageBtn) {
     imageBtn.addEventListener('click', function () {
       copyText(ALIPAY_TEXT).then(function (copied) {
         showToast(copied ? '口令已复制，正在打开支付宝…' : '口令复制失败，请手动复制口令');
+        // 必须等待复制流程完成后再唤起或跳转支付宝
         openAlipay();
       });
     });
