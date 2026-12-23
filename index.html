@@ -32,10 +32,12 @@
 <link rel="stylesheet" href="css/index.css">
 <link rel="stylesheet" href="css/polish.css">
 <link rel="stylesheet" href="css/christmas.css">
+<link rel="stylesheet" href="css/promo-popup.css">
 <title>SetuTime!</title>
 <script src="js/theme-init.js"></script>
 <script src="js/index.js" defer></script>
 <script src="js/christmas.js" defer></script>
+<script src="js/promo-popup.js" defer></script>
 </head>
 <body>
 
@@ -171,6 +173,23 @@
     <button type="submit" class="hidden-entry-submit" id="hiddenEntrySubmit">进入</button>
   </form>
 </div>
+
+<div class="promo-overlay" id="promoOverlay" aria-hidden="false">
+  <div class="promo-dialog" role="dialog" aria-modal="true" aria-labelledby="promoCopy" aria-describedby="promoRewardCaption" tabindex="-1">
+    <button type="button" class="promo-close" id="promoClose" aria-label="关闭广告">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+    </button>
+    <p class="promo-copy" id="promoCopy">良心云，<span class="promo-highlight">2元100G，6元1000G</span>，最良心的高性价比机场，四网高可靠性互联，极致的响应速度！</p>
+    <div class="promo-reward">
+      <button type="button" class="promo-image-btn" id="promoImageBtn" aria-label="点击图片复制支付宝口令并打开支付宝">
+        <img src="img/alipay-redpacket.png" alt="支付宝扫码领红包" width="794" height="1152" draggable="false">
+      </button>
+      <a class="promo-cta" href="https://xn--9kqz23b19z.com/#/register?code=hGidpxL8" target="_blank" rel="noopener noreferrer">&gt;&gt;&gt;进入&lt;&lt;&lt;</a>
+      <p class="promo-reward-caption" id="promoRewardCaption">支付宝领红包后可抵扣套餐价格。</p>
+    </div>
+  </div>
+</div>
+<div class="promo-toast" id="promoToast" role="status" aria-live="polite"></div>
 
 </body>
 </html>
