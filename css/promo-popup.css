@@ -106,10 +106,10 @@
 }
 
 .promo-cta {
-  /* 统一按钮底色（方案 3 · 森林绿 G 档最亮），不随绿/蓝/粉主题变化 */
-  --promo-cta-bg: #3faa70;
-  --promo-cta-bg-hover: #399965;
-  --promo-cta-rgb: 63, 170, 112;
+  /* 统一按钮底色（方案 5 · 海洋蓝），不随绿/蓝/粉主题变化 */
+  --promo-cta-bg: #2b7bcb;
+  --promo-cta-bg-hover: #276fb7;
+  --promo-cta-rgb: 43, 123, 203;
   display: flex;
   align-items: center;
   justify-content: center;
