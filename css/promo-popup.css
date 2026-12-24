@@ -106,6 +106,10 @@
 }
 
 .promo-cta {
+  /* 统一按钮底色（方案 3 · 森林绿 G 档最亮），不随绿/蓝/粉主题变化 */
+  --promo-cta-bg: #3faa70;
+  --promo-cta-bg-hover: #399965;
+  --promo-cta-rgb: 63, 170, 112;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -114,22 +118,22 @@
   margin-top: 16px;
   box-sizing: border-box;
   border-radius: 24px;
-  background: var(--accent);
+  background: var(--promo-cta-bg);
   color: #ffffff;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-decoration: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-  box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 22px rgba(var(--promo-cta-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   transition: transform 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .promo-cta:hover {
   transform: translateY(-1px);
-  background: var(--accent-hover);
-  box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: var(--promo-cta-bg-hover);
+  box-shadow: 0 10px 26px rgba(var(--promo-cta-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .promo-cta:active {
@@ -138,7 +142,7 @@
 
 .promo-cta:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.3), 0 8px 22px rgba(var(--accent-rgb), 0.28);
+  box-shadow: 0 0 0 3px rgba(var(--promo-cta-rgb), 0.3), 0 8px 22px rgba(var(--promo-cta-rgb), 0.28);
 }
 
 .promo-reward {
