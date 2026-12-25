@@ -8,6 +8,12 @@
   var overlay = document.getElementById('promoOverlay');
   if (!overlay) return;
 
+  // 默认进入页面即弹出（首页）；data-trigger="scroll-mid" 时改为滚动到页面中部弹出一次
+  var triggerMode = overlay.getAttribute('data-trigger') || 'auto';
+  var isScrollTrigger = triggerMode === 'scroll-mid';
+  var promoOpened = false;
+  var scrollTicking = false;
+
   var dialog = overlay.querySelector('.promo-dialog');
   var closeBtn = document.getElementById('promoClose');
   var imageBtn = document.getElementById('promoImageBtn');
@@ -33,6 +39,7 @@
   }
 
   function showPromo() {
+    promoOpened = true;
     overlay.hidden = false;
     overlay.setAttribute('aria-hidden', 'false');
     document.body.classList.add('dialog-open');
@@ -133,22 +140,57 @@
     }
   }
 
-  document.body.classList.add('dialog-open');
-  overlay.setAttribute('aria-hidden', 'false');
+  // 扫描进度：视口中心越过文档中点（滚动到页面中部）时触发一次
+  function getScrollProgress() {
+    var doc = document.documentElement;
+    var body = document.body;
+    var scrollTop = window.pageYOffset || doc.scrollTop || (body ? body.scrollTop : 0) || 0;
+    var scrollHeight = Math.max(doc.scrollHeight, body ? body.scrollHeight : 0);
+    var maxScroll = scrollHeight - window.innerHeight;
+    if (maxScroll <= 0) return 0;
+    return scrollTop / maxScroll;
+  }
 
-  if (dialog) {
-    try {
-      dialog.focus({ preventScroll: true });
-    } catch (error) {
-      dialog.focus();
+  function handleScrollTrigger() {
+    if (promoOpened || scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(function () {
+      scrollTicking = false;
+      if (promoOpened) return;
+      if (getScrollProgress() >= 0.5) {
+        window.removeEventListener('scroll', handleScrollTrigger);
+        window.removeEventListener('resize', handleScrollTrigger);
+        showPromo();
+      }
+    });
+  }
+
+  if (isScrollTrigger) {
+    overlay.hidden = true;
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('dialog-open');
+    window.addEventListener('scroll', handleScrollTrigger, { passive: true });
+    window.addEventListener('resize', handleScrollTrigger, { passive: true });
+    // 若浏览器恢复了滚动位置且已在中部，直接弹出
+    handleScrollTrigger();
+  } else {
+    document.body.classList.add('dialog-open');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    if (dialog) {
+      try {
+        dialog.focus({ preventScroll: true });
+      } catch (error) {
+        dialog.focus();
+      }
     }
   }
 
   if (closeBtn) closeBtn.addEventListener('click', closePromo);
 
-  // 从浏览器前进/后退缓存恢复页面时，也按“重新进入”处理，再次弹出
+  // 从浏览器前进/后退缓存恢复页面时，也按“重新进入”处理，再次弹出（仅默认模式）
   window.addEventListener('pageshow', function (event) {
-    if (event.persisted) showPromo();
+    if (event.persisted && !isScrollTrigger) showPromo();
   });
 
   document.addEventListener('keydown', function (event) {
@@ -187,10 +229,10 @@
   if (promoImage) {
     promoImage.addEventListener('error', function onPromoImageError() {
       promoImage.removeEventListener('error', onPromoImageError);
-      promoImage.src = 'img/alipay-redpacket.png';
+      promoImage.src = '/img/alipay-redpacket.png';
     });
     if (promoImage.complete && promoImage.naturalWidth === 0) {
-      promoImage.src = 'img/alipay-redpacket.png';
+      promoImage.src = '/img/alipay-redpacket.png';
     }
   }
 
