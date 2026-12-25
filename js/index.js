@@ -1149,7 +1149,26 @@
 
     var darkBtn = $('darkModeToggle');
     if (darkBtn) {
+      // 移动端双击时浏览器会把第二击识别成缩放手势，可能不再派发 click；
+      // 触摸/手写笔在 pointerdown 就计数，确保快速连点 5 次一定能触发隐藏入口。
+      // click 只负责切换主题（并避免同一次触摸被重复计数）。
+      var touchTapAt = 0;
+      var touchTapTriggeredHidden = false;
+      darkBtn.addEventListener('pointerdown', function (event) {
+        if (!event.pointerType || event.pointerType === 'mouse') return;
+        if (event.button !== 0) return;
+        touchTapAt = Date.now();
+        touchTapTriggeredHidden = registerHiddenEntryTap();
+      });
       darkBtn.addEventListener('click', function () {
+        if (touchTapAt && Date.now() - touchTapAt <= 1200) {
+          var triggeredHidden = touchTapTriggeredHidden;
+          touchTapAt = 0;
+          touchTapTriggeredHidden = false;
+          if (triggeredHidden) return;
+          toggleDarkMode();
+          return;
+        }
         if (registerHiddenEntryTap()) return;
         toggleDarkMode();
       });

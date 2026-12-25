@@ -93,6 +93,8 @@ html {
   min-height: 100vh;
   /* 与旧版一致：整页背景色 0.3s 过渡 */
   transition: background 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  /* 禁止双击放大（保留双指缩放与滚动），快速连点主题按钮时页面不会缩放 */
+  touch-action: manipulation;
 }
 
 body {
@@ -105,6 +107,7 @@ body {
   font-size: 15px;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
 }
 
 .top-progress-bar {
@@ -907,6 +910,11 @@ header p {
   z-index: 101;
   -webkit-tap-highlight-color: transparent;
   padding: 0;
+  /* 快速连点触发隐藏入口时，避免双击缩放 / 长按菜单打断点击 */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .dark-mode-toggle:hover { background: var(--header-chip-hover); transform: scale(1.05); }
