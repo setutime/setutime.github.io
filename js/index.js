@@ -1215,9 +1215,7 @@
       hiddenOverlay.addEventListener('keydown', function (event) {
         trapFocus(hiddenOverlay, event);
       });
-      hiddenOverlay.addEventListener('click', function (event) {
-        if (event.target === hiddenOverlay) closeHiddenEntryDialog();
-      });
+      // 隐藏入口弹窗不响应遮罩空白处点击关闭，只能通过关闭按钮或 Esc 关闭
     }
 
     var hiddenClose = $('hiddenEntryClose');
