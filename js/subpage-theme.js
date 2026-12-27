@@ -64,6 +64,7 @@
   function applyTheme(isDark) {
     root.classList.toggle('dark-theme', !!isDark);
     syncMetaThemeColor();
+    syncDownloadLinks(document);
   }
 
   function toggleTheme() {
@@ -309,6 +310,90 @@
       });
   }
 
+  /* ---------------------------------------------------------------- 下载页主题传递 */
+
+  /* 下载页在独立域名（dl.setutime.top），跨域读不到本页 localStorage，
+     跳转前把当前深浅色写进链接的 theme 参数，下载页再据此跟随主题。 */
+  var DOWNLOAD_THEME_HOSTS = ['dl.setutime.top', 'dl.setutime.com'];
+
+  function isDownloadThemeHost(hostname) {
+    return DOWNLOAD_THEME_HOSTS.indexOf(String(hostname || '').toLowerCase()) !== -1;
+  }
+
+  function decorateDownloadLink(anchor) {
+    if (!anchor || !anchor.getAttribute) return;
+    var rawHref = anchor.getAttribute('href');
+    if (!rawHref || rawHref.charAt(0) === '#') return;
+    var target;
+    try {
+      target = new URL(anchor.href || rawHref, window.location.href);
+    } catch (error) {
+      return;
+    }
+    if (!isDownloadThemeHost(target.hostname)) return;
+    var nextTheme = root.classList.contains('dark-theme') ? 'dark' : 'light';
+    if (target.searchParams.get('theme') === nextTheme) return;
+    target.searchParams.set('theme', nextTheme);
+    anchor.setAttribute('href', target.href);
+  }
+
+  function syncDownloadLinks(scope) {
+    var list = (scope || document).querySelectorAll('a[href]');
+    for (var i = 0; i < list.length; i++) decorateDownloadLink(list[i]);
+  }
+
+  function findLinkFromEvent(event) {
+    var node = event.target;
+    while (node && node !== document) {
+      if (node.tagName && String(node.tagName).toLowerCase() === 'a') return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function watchDownloadLinks() {
+    syncDownloadLinks(document);
+    /* 捕获阶段处理点击/中键点击：即使链接 href 是内联脚本稍后才写入的，也能在跳转前补上 theme */
+    document.addEventListener('click', function (event) {
+      decorateDownloadLink(findLinkFromEvent(event));
+    }, true);
+    document.addEventListener('auxclick', function (event) {
+      decorateDownloadLink(findLinkFromEvent(event));
+    }, true);
+    window.addEventListener('load', function () {
+      syncDownloadLinks(document);
+    });
+    window.addEventListener('pageshow', function () {
+      syncDownloadLinks(document);
+    });
+    window.setTimeout(function () {
+      syncDownloadLinks(document);
+    }, 1200);
+    if (typeof MutationObserver === 'function') {
+      var observer = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var mutation = mutations[i];
+          if (mutation.type === 'attributes') {
+            decorateDownloadLink(mutation.target);
+            continue;
+          }
+          for (var j = 0; j < mutation.addedNodes.length; j++) {
+            var added = mutation.addedNodes[j];
+            if (!added || added.nodeType !== 1) continue;
+            if (added.tagName && String(added.tagName).toLowerCase() === 'a') decorateDownloadLink(added);
+            if (added.querySelectorAll) syncDownloadLinks(added);
+          }
+        }
+      });
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['href']
+      });
+    }
+  }
+
   /* ---------------------------------------------------------------- 同步 */
 
   function watchStorageSync() {
@@ -347,6 +432,7 @@
     createToggleButton();
     watchStorageSync();
     watchSystemTheme();
+    watchDownloadLinks();
   }
 
   if (document.readyState === 'loading') {
