@@ -1,7 +1,7 @@
 /*
- * 首页进入弹窗广告
- * - 依赖 index.css 中的主题变量（--accent / --accent-rgb / --surface 等），自动适配绿蓝粉主题与深浅色
- * - 默认显示；关闭仅隐藏当前 DOM，不写入本地存储，刷新或重新进入会再次弹出
+ * 进入弹窗广告
+ * - 依赖 index.css 中的主题变量（--surface / --accent-rgb 等），自动适配绿蓝粉主题与深浅色
+ * - 默认隐藏，由 js/promo-popup.js 按“3 小时内只展示一次”的逻辑决定是否弹出
  */
 
 .promo-overlay {
@@ -27,11 +27,11 @@
 .promo-dialog {
   position: relative;
   width: 100%;
-  max-width: 400px;
+  max-width: 340px;
   max-height: calc(100vh - 40px);
   max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   margin: auto;
-  padding: 26px 24px 20px;
+  padding: 26px 24px 22px;
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -89,8 +89,8 @@
 }
 
 .promo-copy {
-  margin: 6px 0 18px;
-  padding: 18px 0 0;
+  margin: 6px 0 0;
+  padding: 22px 0 0;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.8;
@@ -105,6 +105,40 @@
   font-weight: 800;
 }
 
+/* 弹窗配图（仅展示，不可点击/拖拽） */
+.promo-figure {
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.promo-figure img {
+  display: inline-block;
+  width: auto;
+  height: min(34vh, 290px);
+  height: min(34dvh, 290px);
+  max-width: 100%;
+  margin-top: 10px;
+  object-fit: contain;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(17, 24, 39, 0.05), 0 10px 24px rgba(17, 24, 39, 0.1);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.promo-greeting {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #dc2626;
+}
+
 .promo-cta {
   /* 统一按钮底色（方案 5 · 海洋蓝），不随绿/蓝/粉主题变化 */
   --promo-cta-bg: #2b7bcb;
@@ -115,7 +149,7 @@
   justify-content: center;
   width: 100%;
   height: 48px;
-  margin-top: 16px;
+  margin-top: 18px;
   box-sizing: border-box;
   border-radius: 24px;
   background: var(--promo-cta-bg);
@@ -143,95 +177,6 @@
 .promo-cta:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(var(--promo-cta-rgb), 0.3), 0 8px 22px rgba(var(--promo-cta-rgb), 0.28);
-}
-
-.promo-reward {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px dashed #e5e7eb;
-}
-
-.promo-image-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  padding: 0;
-  border: 1px solid #e5e7eb;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #ffffff;
-  cursor: pointer;
-  line-height: 0;
-  box-shadow: 0 2px 4px rgba(17, 24, 39, 0.05), 0 10px 24px rgba(17, 24, 39, 0.1);
-  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.promo-image-btn img {
-  display: block;
-  width: auto;
-  height: min(42vh, 380px);
-  height: min(42dvh, 380px);
-  max-width: 100%;
-  object-fit: contain;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-user-drag: none;
-}
-
-.promo-image-btn:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--accent-rgb), 0.7);
-  box-shadow: 0 4px 8px rgba(17, 24, 39, 0.06), 0 14px 30px rgba(var(--accent-rgb), 0.18);
-}
-
-.promo-image-btn:active {
-  transform: scale(0.985);
-}
-
-.promo-image-btn:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.3), 0 10px 24px rgba(var(--accent-rgb), 0.18);
-}
-
-.promo-reward-caption {
-  margin: 10px 0 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: 0.01em;
-  color: #4b5563;
-}
-
-.promo-toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  z-index: 1310;
-  max-width: calc(100vw - 32px);
-  padding: 10px 18px;
-  box-sizing: border-box;
-  border-radius: 24px;
-  background: rgba(17, 24, 39, 0.92);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 12px);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  pointer-events: none;
-}
-
-.promo-toast.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
 }
 
 @keyframes promo-overlay-in {
@@ -275,17 +220,18 @@ html.dark-theme .promo-highlight {
   color: #f87171;
 }
 
-html.dark-theme .promo-reward {
+html.dark-theme .promo-figure {
   border-top-color: #374151;
 }
 
-html.dark-theme .promo-image-btn {
+html.dark-theme .promo-figure img {
   border-color: #374151;
+  background: #111827;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 10px 24px rgba(0, 0, 0, 0.25);
 }
 
-html.dark-theme .promo-reward-caption {
-  color: #d1d5db;
+html.dark-theme .promo-greeting {
+  color: #f87171;
 }
 
 @media (max-width: 360px) {
@@ -294,8 +240,7 @@ html.dark-theme .promo-reward-caption {
   }
 
   .promo-copy {
-    padding-top: 20px;
-    margin-bottom: 16px;
+    padding-top: 24px;
   }
 
   .promo-close {
@@ -303,14 +248,14 @@ html.dark-theme .promo-reward-caption {
     right: 12px;
   }
 
-  .promo-reward {
-    margin-top: 16px;
+  .promo-figure {
+    margin-top: 14px;
     padding-top: 14px;
   }
 
-  .promo-image-btn img {
-    height: min(38vh, 320px);
-    height: min(38dvh, 320px);
+  .promo-figure img {
+    height: min(30vh, 230px);
+    height: min(30dvh, 230px);
   }
 }
 
@@ -321,9 +266,7 @@ html.dark-theme .promo-reward-caption {
   }
 
   .promo-close,
-  .promo-cta,
-  .promo-image-btn,
-  .promo-toast {
+  .promo-cta {
     transition: none;
   }
 }

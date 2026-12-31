@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+    <link rel="icon" href="https://eo.setutime.top/favicon.png" type="image/png">
+    <title>涩图time</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/common_v.css">
+<style id="ny-style">
+
+        [hidden] { display: none !important; }
+        .ny-num { display: inline-block; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+        @keyframes nyPop { 0% { transform: scale(1); } 35% { transform: scale(1.14); } 100% { transform: scale(1); } }
+        .ny-num.ny-pop { animation: nyPop .28s ease; }
+        @keyframes nyPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+        @keyframes nyFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .ny-num.ny-pop { animation: none; }
+            .ny-dot { animation: none; }
+        }
+
+        /* C · 暖光氛围（无倒计时）：页眉暖橙光晕 + 细金线 + 零点年份揭示与页眉彩带 */
+        .header {
+            position: relative; overflow: hidden;
+            border-bottom-color: transparent;
+            background: radial-gradient(ellipse 65% 120% at 50% 0%, rgba(255, 153, 0, .09), rgba(255, 153, 0, 0) 70%);
+        }
+        .header::after {
+            content: ""; position: absolute; left: 50%; bottom: 0; width: min(720px, 78%); height: 1px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, rgba(255, 153, 0, 0), rgba(255, 153, 0, .55), rgba(255, 153, 0, 0));
+            pointer-events: none;
+        }
+        .header > h1, .header > .ny-ny, .header > .ny-wish { position: relative; z-index: 1; }
+        .ny-confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+        .ny-ny {
+            margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            animation: nyFadeIn .5s ease both;
+        }
+        .ny-kicker { font-size: 11px; letter-spacing: 3px; color: #8a8a8a; }
+        .ny-year-line { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+        .ny-year {
+            font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: 1px; color: #ff9900;
+            text-shadow: 0 0 18px rgba(255, 153, 0, .45);
+            animation: nyYearIn .7s cubic-bezier(.2, .8, .2, 1) both;
+        }
+        .ny-greet { font-size: 13px; letter-spacing: .5px; color: #d0d0d0; }
+        @keyframes nyYearIn { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+        .ny-wish {
+            margin: 8px 0 0; min-height: 18px; font-size: 12px; line-height: 18px;
+            color: #7f7f7f; letter-spacing: .6px; white-space: nowrap;
+            transition: opacity .38s ease;
+        }
+        @media (max-width: 359px) {
+            .ny-year { font-size: 23px; }
+            .ny-greet { font-size: 12px; }
+            .ny-wish { font-size: 11px; letter-spacing: .3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ny-ny, .ny-year { animation: none; }
+            .ny-wish { transition: none; }
+        }
+
+        .ny-toast {
+            position: fixed; top: 14px; left: 50%; z-index: 1200;
+            display: flex; align-items: center; gap: 8px;
+            max-width: calc(100vw - 24px); padding: 9px 10px 9px 14px;
+            border-radius: 999px; background: rgba(24, 24, 24, .94);
+            border: 1px solid rgba(255, 153, 0, .42);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+            color: #f2f2f2; font-size: 13px; line-height: 1.4; letter-spacing: .3px;
+            opacity: 0; pointer-events: none;
+            transform: translate(-50%, -10px);
+            transition: opacity .35s ease, transform .35s ease;
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        }
+        .ny-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+        .ny-toast-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff9900; box-shadow: 0 0 0 3px rgba(255, 153, 0, .14); }
+        .ny-toast-text { white-space: nowrap; }
+        .ny-toast-x {
+            flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+            background: transparent; color: #9a9a9a; font-size: 16px; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .ny-toast-x:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+        @media (max-width: 359px) { .ny-toast { font-size: 12px; padding: 8px 8px 8px 12px; } }
+        @media (prefers-reduced-motion: reduce) { .ny-toast { transition: none; } }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header" style="text-align: center;">
+            <h1 class="title logo-ph">
+                <span class="logo-text">Setu</span><span class="logo-badge">time</span>
+            </h1>
+            <div class="ny-ny" id="nyNY" hidden>
+                <span class="ny-kicker">2026 &rarr; 2027</span>
+                <span class="ny-year-line">
+                    <span class="ny-year">2027</span>
+                    <span class="ny-greet">新年快乐 &middot; 愿新岁胜旧年</span>
+                </span>
+            </div>
+            <p class="ny-wish" id="nyWish">愿新岁胜旧年，所求皆如愿</p>
+            <canvas class="ny-confetti" id="nyCanvas" aria-hidden="true"></canvas>
+            <div class="ny-toast" id="nyToast" role="status" aria-live="polite">
+                <span class="ny-toast-dot" aria-hidden="true"></span>
+                <span class="ny-toast-text">零点已到，2027 新年快乐！</span>
+                <button type="button" class="ny-toast-x" id="nyToastClose" aria-label="关闭提示">&times;</button>
+            </div>
+
+        </div>
+
+        <div class="image-grid">
+            <div id="setu-title" class="title-capsule">
+                # 12月31日精选视频
+            </div>
+            
+            
+
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_560285_exVNLJEJKUaTVxtH_1798682562" alt="1"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_352679_BePDBXq-IHjKlc_6_1798682569" alt="2"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_909701_RRa9deTqrOZOkUqQ_1798682576" alt="3"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_633364__zoAwkUqkRuCGajy_1798682583" alt="4"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_125010_uhSK14L7Ui2hO-WT_1798682634" alt="5"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_892760_loIceqcSRULgxQDz_1798682640" alt="6"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_487506_Wy55_BGjrSLWnVDF_1798682647" alt="7"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_132445_-ovBjW91QQlFoFDy_1798682653" alt="8"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_818359_VVimzLWI5WQvLysa_1798682659" alt="9"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_724245_NS7tpVNeSFPCLZ3N_1798682665" alt="10"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_7409_i8QZB5HqDjjOln9S_1798682672" alt="11"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_909215_W141xYk_8gaJJV9J_1798682679" alt="12"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_795197_w_9RBT8XyqrLfPal_1798682686" alt="13"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_551704__vH1iDh4dSvk9h7L_1798682695" alt="14"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_737979__UHSOjol2YsCIcli_1798682718" alt="15"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_740743_lgNFmqryyfWgC1oK_1798682725" alt="16"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_867182_40SGjSkkL7CsRUos_1798682746" alt="17"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_96166_kZeS17B-GdQ2M_iP_1798682756" alt="18"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_164321_V0WwVT7d-8cR_mX__1798682769" alt="19"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_187131_thSPSLR5NoIvR20B_1798682785" alt="20"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_28671_SuBNo0DNJo_LoFi7_1798682793" alt="21"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_296153_FxuK6niGQCcd7U97_1798682800" alt="22"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_746371_qQmAIPsHJ4BVGxT-_1798682812" alt="23"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_287058_yVnX4DwNLmdaMYQT_1798682823" alt="24"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_345127_F6G1RWT1CSYitniB_1798682832" alt="25"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_200024_WYyOWBAdLKs6IIjn_1798682845" alt="26"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_253678_J_IZ4DyhusgwvRCl_1798682851" alt="27"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_13315_CGHyAANcxSYujXGc_1798682858" alt="28"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_523963_AzP5vkB2ODUv48cE_1798682864" alt="29"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_126461_dnYH100XIGj5M71X_1798682874" alt="30"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_72796_I8mZsqCAl431CKZV_1798682886" alt="31"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_762388_csyFVobi6oZkpVax_1798682903" alt="32"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_680914_WCpf0mLltuShOD7m_1798682909" alt="33"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_7364_3UEIuJwjzGs4u9pt_1798682916" alt="34"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_590191_g8sx8aleKIccZ0OA_1798682922" alt="35"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_811909_6c3IgzhSNo6Z0Kyz_1798682931" alt="36"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_57534_b0Sr_6FZnI3qNeAA_1798682940" alt="37"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_70722_9ukRnQ7E8Bf90qu1_1798682957" alt="38"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_327593_ZGs_BicdGFdqglFw_1798682963" alt="39"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_529138_ErbU86OEqohwdf_N_1798682969" alt="40"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_155163_p5zbNLGMxksXNpod_1798682974" alt="41"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_202101_A8iyel5Fw6booRdB_1798682989" alt="42"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_202325_eFCvcIcRz46pKDp4_1798682998" alt="43"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_47923_y_HO3N5QokdNPVOS_1798683014" alt="44"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_209089_3es6WqkpvgpWEOx2_1798683021" alt="45"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_930362_rWHsTEjXKitck-fB_1798683026" alt="46"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_558680_L4lhMyr2oYn6grBT_1798683042" alt="47"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_762139__R0ZI5ANYnfxIUyB_1798683048" alt="48"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_385816_fvjzK9Q2QSFNKab5_1798683067" alt="49"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_545913_Ie93gwd9YqPBJ89M_1798683073" alt="50"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_562556_yG21qu1OAdfxnwwx_1798683084" alt="51"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_295683_GShwrYTmfPxbQ5f1_1798683091" alt="52"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_546964_XtsSVD5JrjfDK4TX_1798683147" alt="53"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_373208_IHZJgSj4lwicnnzK_1798683163" alt="54"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_357162_lI4mVNoXyrox6-I6_1798683181" alt="55"></div></div>
+            
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_678168_gJ5NWkz8gcLGn8Si_1798683690" alt="56"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_626579_E8pmolvSdXkTzXso_1798683697" alt="57"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_190262_TBZO6xxJhect8OAb_1798683705" alt="58"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_75217_1k91DvicNKs3RdZZ_1798683720" alt="59"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_627208_rcyK4Xi3KbqsX7eM_1798683725" alt="60"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_637676_11QF5fpJUA8EYAYR_1798683744" alt="61"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_449965_U2wDGuHPN8CrIRoF_1798683750" alt="62"></div></div>
+
+            
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2005421356096077824/vid/avc1/1280x720/p6CWWAy19AVQ3zTM.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/ext_tw_video/2137537288703750144/pu/vid/avc1/1080x1920/o6OMBWBCwAdVjt5S.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/ext_tw_video/2137498822087516160/pu/vid/avc1/720x1280/No_T79ftjblE_TIG.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/ext_tw_video/2133550787330523136/pu/vid/avc1/720x1280/TS8mZWK5skNZoEqD.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/ext_tw_video/2132825377311477760/pu/vid/avc1/720x1280/i-H8bsNBBXt6fOUp.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2048414106324271104/vid/avc1/1280x720/t_vYHliDvNI8jHtc.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/amplify_video/2136304591063154689/vid/avc1/1920x1080/lHdUYqvHmLiLEPYE.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2134483540335280128/vid/avc1/1920x1080/VoFeiwwj9tkseHi3.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2097013375951941632/vid/avc1/1280x720/z-pAmdF3ZX9ea2kH.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2017160467471572992/vid/avc1/1920x1080/v1nHMvhcl7Hz9a_Q.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2081926914822860801/vid/avc1/1920x1080/0ZOBzOCCda6j91_m.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            
+
+            
+
+<div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_33493_1MQ96Y_EH36UIOjV_1798637403" alt="58"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_967824__UHbFkUmSqKsuuxL_1798637409" alt="63"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_175519_B3efwtqr6aYuooyS_1798637417" alt="64"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_681138_kXbNwq9jn1C_He-J_1798637420" alt="65"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_974128_eNIaoejc_SH_tQDu_1798637462" alt="66"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_543000_5rLDsBuxbdBgfDsR_1798637472" alt="67"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_171533_QiF35Jp6tOGFh8Hx_1798637479" alt="68"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_981958_JGjdK1C2ox4_QEn3_1798637484" alt="69"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_967824__UHbFkUmSqKsuuxL_1798637409" alt="70"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_175519_B3efwtqr6aYuooyS_1798637417" alt="71"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_681138_kXbNwq9jn1C_He-J_1798637420" alt="72"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_974128_eNIaoejc_SH_tQDu_1798637462" alt="73"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_543000_5rLDsBuxbdBgfDsR_1798637472" alt="74"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_171533_QiF35Jp6tOGFh8Hx_1798637479" alt="75"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_981958_JGjdK1C2ox4_QEn3_1798637484" alt="76"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_84346_JaA7IRufww8lmr3P_1798637708" alt="77"></div></div>
+            <div class="image-item"><div class="img-wrap"><img data-src="https://wdcdn.qpic.cn/MTMxMDI2NjEwNzAzNzc4NzY_831007_IADiPNcVWawENdv-_1798637722" alt="78"></div></div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2136448710515249152/vid/avc1/3840x2160/O6s-7hkTpNttDccm.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/amplify_video/2131716794784395264/vid/avc1/3840x2160/0YSOEeGaNyRU9iZA.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2136077587244019712/vid/avc1/3840x2160/n1_mh6oSf6db_t2D.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/amplify_video/2137713318890708992/vid/avc1/1920x1080/oaO2qOPJnB95KVdt.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/amplify_video/2095236303545651202/vid/avc1/854x480/uK9adM0QjZr8fLk0.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video-s.twimg.com/amplify_video/2135670944467460096/vid/avc1/960x720/6Kg0YYIP0rE0T-Kb.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/1949293271332634624/vid/avc1/1280x720/FFD7xpDBt9KJM3Qf.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="image-item">
+                <video class="responsive-video" controls preload="metadata" playsinline webkit-playsinline>
+                    <source src="https://eo-v.setutime.top/?url=https://video.twimg.com/amplify_video/2137888053918130176/vid/avc1/720x1278/89o-NUcr85V9DnzK.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            </a><br>
+
+            <div class="fixed-button">
+                <a href="/">SetuTime 合集</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/common_v.js"></script>
+
+    <script id="ny-script">
+(function () {
+    var TARGET = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+    var FRESH = 10 * 60 * 1000;
+    var MODE = 'c2';
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var $ = function (id) { return document.getElementById(id); };
+    var WISHES_BEFORE = [
+        '愿新岁胜旧年，所求皆如愿',
+        '跨年夜快乐，一起等零点',
+        '新的一年，平安喜乐',
+        '愿所有美好如约而至',
+        '今夜好梦，明年更好',
+        '2027，请多指教'
+    ];
+    var WISHES_AFTER = [
+        '2027，愿你所愿皆成真',
+        '新岁启封，万事顺遂',
+        '愿新一年平安喜乐，得偿所愿',
+        '元旦快乐，向新而行',
+        '愿新岁胜旧年，所求皆如愿'
+    ];
+
+    var wishEl = $('nyWish');
+    var wishTimer = null, wishSwap = null, wishIndex = 0, wishList = null;
+
+    function setWish(text) {
+        if (!wishEl) return;
+        if (reduceMotion) { wishEl.textContent = text; wishEl.style.opacity = '1'; return; }
+        wishEl.style.opacity = '0';
+        clearTimeout(wishSwap);
+        wishSwap = setTimeout(function () {
+            wishEl.textContent = text;
+            wishEl.style.opacity = '1';
+        }, 380);
+    }
+
+    function startWishes(list) {
+        if (!wishEl) return;
+        wishList = list;
+        wishIndex = 0;
+        clearInterval(wishTimer);
+        wishEl.textContent = list[0];
+        wishEl.style.opacity = '1';
+        wishTimer = setInterval(function () {
+            wishIndex = (wishIndex + 1) % wishList.length;
+            setWish(wishList[wishIndex]);
+        }, 6000);
+    }
+
+    var num = { d: $('nyD'), h: $('nyH'), m: $('nyM'), s: $('nyS') };
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    var done = false;
+    var timer = null;
+
+    function enterNewYear(live, now) {
+        if (done) return;
+        done = true;
+        clearInterval(timer);
+        document.body.classList.add('ny-newyear');
+        if (MODE === 'a') {
+            var line = $('nyLine');
+            if (line) {
+                line.innerHTML = '<span class="ny-arrow">2026 \u2192 2027</span><span class="ny-dot">\u00b7</span><span class="ny-greet">\u65b0\u5e74\u5feb\u4e50\uff0c\u613f\u65b0\u5c81\u80dc\u65e7\u5e74</span>';
+                line.classList.add('is-newyear');
+            }
+            return;
+        }
+        if (MODE === 'c' || MODE === 'c2') {
+            var row = $('nyRow'), ny = $('nyNY');
+            if (row) row.hidden = true;
+            if (ny) ny.hidden = false;
+        } else {
+            var lab = $('nyLabel'), tm = $('nyTime'), nw = $('nyNew');
+            if (lab) lab.hidden = true;
+            if (tm) tm.hidden = true;
+            if (nw) nw.hidden = false;
+        }
+        startWishes(WISHES_AFTER);
+        if (live || (now - TARGET) < FRESH) showToast();
+        if (live && (MODE === 'c' || MODE === 'c2')) confetti();
+        if (live && MODE === 'd' && fx) fx.show();
+    }
+
+    function tick() {
+        var now = Date.now();
+        var left = TARGET - now;
+        if (left <= 0) { enterNewYear(true, now); return; }
+        if (MODE === 'c2') return;
+        var total = Math.floor(left / 1000);
+        var d = Math.floor(total / 86400);
+        var h = Math.floor((total % 86400) / 3600);
+        var m = Math.floor((total % 3600) / 60);
+        var s = total % 60;
+        if (num.d) num.d.textContent = d;
+        if (num.h) num.h.textContent = pad(h);
+        if (num.m) num.m.textContent = pad(m);
+        if (num.s) {
+            var next = pad(s);
+            if (num.s.textContent !== next) {
+                num.s.textContent = next;
+                if (MODE !== 'a' && !reduceMotion) {
+                    num.s.classList.remove('ny-pop');
+                    void num.s.offsetWidth;
+                    num.s.classList.add('ny-pop');
+                }
+            }
+        }
+    }
+
+    var toast = $('nyToast');
+    var toastTimer = null;
+    function showToast() {
+        if (!toast) return;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, 9000);
+    }
+    function hideToast() {
+        if (!toast) return;
+        toast.classList.remove('show');
+        clearTimeout(toastTimer);
+    }
+    var toastClose = $('nyToastClose');
+    if (toastClose) toastClose.addEventListener('click', hideToast);
+
+
+    function confetti() {
+        if (reduceMotion) return;
+        var header = document.querySelector('.header');
+        var canvas = $('nyCanvas');
+        if (!header || !canvas) return;
+        var ctx = canvas.getContext && canvas.getContext('2d');
+        if (!ctx) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var rect = header.getBoundingClientRect();
+        var W = Math.round(rect.width), H = Math.round(rect.height);
+        if (!W || !H) return;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var colors = ['#ff9900', '#ffd166', '#ff6b6b', '#ffffff', '#ffb347', '#ffe3a3'];
+        var count = W < 520 ? 34 : 64;
+        var pieces = [];
+        var spawned = 0;
+        var running = false;
+        var last = 0;
+
+        function spawn(n) {
+            for (var i = 0; i < n; i++) {
+                pieces.push({
+                    x: Math.random() * W,
+                    y: -6 - Math.random() * H * 0.25,
+                    vx: (Math.random() - 0.5) * 0.9,
+                    vy: 0.8 + Math.random() * 1.5,
+                    w: 3 + Math.random() * 4,
+                    h: 2 + Math.random() * 2.5,
+                    rot: Math.random() * Math.PI,
+                    vr: (Math.random() - 0.5) * 0.22,
+                    sway: Math.random() * Math.PI * 2,
+                    color: colors[(Math.random() * colors.length) | 0],
+                    life: 1
+                });
+            }
+        }
+
+        function frame(ts) {
+            if (!running) return;
+            if (!last) last = ts;
+            var dt = Math.min((ts - last) / 16.67, 3);
+            last = ts;
+            ctx.clearRect(0, 0, W, H);
+            for (var i = pieces.length - 1; i >= 0; i--) {
+                var p = pieces[i];
+                p.sway += 0.08 * dt;
+                p.x += (p.vx + Math.sin(p.sway) * 0.5) * dt;
+                p.vy += 0.018 * dt;
+                p.y += p.vy * dt;
+                p.rot += p.vr * dt;
+                p.life -= 0.0042 * dt;
+                if (p.life <= 0 || p.y > H + 12) { pieces.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            }
+            if (pieces.length) requestAnimationFrame(frame);
+            else { running = false; ctx.clearRect(0, 0, W, H); }
+        }
+
+        function start() {
+            if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
+        }
+
+        var first = Math.round(count * 0.55);
+        spawn(first);
+        spawned += first;
+        start();
+        var spawnTimer = setInterval(function () {
+            var n = Math.min(6, count - spawned);
+            if (n <= 0) { clearInterval(spawnTimer); return; }
+            spawn(n);
+            spawned += n;
+        }, 180);
+    }
+
+
+    var startNow = Date.now();
+    if (startNow >= TARGET) {
+        enterNewYear(false, startNow);
+    } else {
+        startWishes(WISHES_BEFORE);
+        if (MODE === 'c2') {
+            timer = setInterval(tick, 1000);
+        } else {
+            tick();
+            timer = setInterval(tick, 250);
+        }
+    }
+})();
+
+    </script>
+</body>
+</html>
